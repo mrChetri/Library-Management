@@ -21,6 +21,15 @@ enum MembershipStatus {
   SUSPENDED
 }
 
+enum BookCopyStatus {
+  AVAILABLE
+  HELD
+  ON_LOAN
+  MAINTENANCE
+  LOST
+  WITHDRAWN
+}
+
 model UserProfile {
   id               String           @id @default(cuid())
   clerkUserId      String           @unique
@@ -48,4 +57,62 @@ model LibrarySetting {
   holdExpiryDays Int      @default(2)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model Category {
+  id          String         @id @default(cuid())
+  name        String         @unique
+  slug        String         @unique
+  description String?
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  books       BookCategory[]
+
+  @@index([isActive])
+}
+
+model Book {
+  id              String         @id @default(cuid())
+  title           String
+  author          String
+  isbn            String?        @unique
+  publisher       String?
+  publicationYear Int?
+  description     String?
+  shelfLocation   String
+  coverImageUrl   String?
+  archivedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  categories      BookCategory[]
+  copies          BookCopy[]
+
+  @@index([archivedAt])
+  @@index([title])
+  @@index([author])
+}
+
+model BookCategory {
+  bookId     String
+  categoryId String
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, categoryId])
+  @@index([categoryId])
+}
+
+model BookCopy {
+  id             String         @id @default(cuid())
+  bookId         String
+  copyCode       String         @unique
+  barcode        String?
+  conditionNotes String?
+  status         BookCopyStatus @default(AVAILABLE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  book           Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, status])
 }

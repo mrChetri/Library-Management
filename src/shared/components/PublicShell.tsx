@@ -10,11 +10,18 @@ import {
 import type { UserRole } from "@prisma/client";
 import { AccountControl } from "./AccountControl";
 
+export interface PublicShellCategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 interface PublicShellProps {
   children: React.ReactNode;
   isClerkEnabled: boolean;
   isSignedIn: boolean;
   userRole?: UserRole | null;
+  categories?: PublicShellCategory[];
 }
 
 export function PublicShell({
@@ -22,6 +29,7 @@ export function PublicShell({
   isClerkEnabled,
   isSignedIn,
   userRole,
+  categories = [],
 }: PublicShellProps) {
   const isStaff = userRole === "LIBRARIAN" || userRole === "SUPER_ADMIN";
 
@@ -88,10 +96,11 @@ export function PublicShell({
               className="hidden cursor-pointer rounded-l-full bg-transparent py-1.5 pl-3.5 pr-2 text-sm font-medium text-[var(--text-primary)] focus:outline-none sm:block"
             >
               <option value="">All Categories</option>
-              <option value="fiction">Fiction</option>
-              <option value="history">History</option>
-              <option value="science">Science</option>
-              <option value="biography">Biography</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.slug}>
+                  {category.name}
+                </option>
+              ))}
             </select>
             <span
               className="hidden h-5 w-px bg-[var(--border-subtle)] sm:block"
@@ -140,13 +149,29 @@ export function PublicShell({
           className="bg-[var(--bg-rose-bar)] text-white"
         >
           <div className="mx-auto flex min-h-12 max-w-7xl flex-wrap items-center gap-2 px-4 sm:gap-6 sm:px-6">
-            <Link
-              href="/#featured-categories"
-              className="inline-flex h-12 items-center gap-2 bg-[var(--text-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1d303c]"
-            >
-              <span>Categories</span>
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <details className="relative">
+              <summary className="inline-flex h-12 cursor-pointer list-none items-center gap-2 bg-[var(--text-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1d303c]">
+                <span>Categories</span>
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </summary>
+              <div className="absolute left-0 z-30 mt-0 w-56 rounded-b-xl border border-[var(--border-subtle)] bg-white py-1.5 text-[var(--text-primary)] shadow-lg">
+                <Link
+                  href="/catalogue"
+                  className="block px-4 py-2 text-sm font-medium hover:bg-[var(--bg-blush)]"
+                >
+                  All Categories
+                </Link>
+                {categories.map((category) => (
+                  <Link
+                    key={category.id}
+                    href={`/catalogue?category=${category.slug}`}
+                    className="block px-4 py-2 text-sm hover:bg-[var(--bg-blush)]"
+                  >
+                    {category.name}
+                  </Link>
+                ))}
+              </div>
+            </details>
             <div className="flex flex-wrap items-center gap-5 py-2 text-sm font-medium">
               <Link
                 href="/catalogue"

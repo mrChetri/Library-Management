@@ -10,37 +10,26 @@ import {
   Clock,
   Library,
 } from "lucide-react";
+import type {
+  CatalogueBookItem,
+  CatalogueCategorySummary,
+} from "../types/catalogueTypes";
+import { BookCard } from "./BookCard";
 
-const FEATURED_CATEGORIES = [
-  {
-    name: "Literary Fiction",
-    slug: "fiction",
-    subtitle: "Novels & contemporary classics",
-    tileBg: "bg-[var(--tile-peach)]",
-    icon: Feather,
-  },
-  {
-    name: "World History",
-    slug: "history",
-    subtitle: "Archives, civilizations & essays",
-    tileBg: "bg-[var(--tile-mint)]",
-    icon: Landmark,
-  },
-  {
-    name: "Natural Science",
-    slug: "science",
-    subtitle: "Physics, ecology & discovery",
-    tileBg: "bg-[var(--tile-blush)]",
-    icon: FlaskConical,
-  },
-  {
-    name: "Biography & Memoir",
-    slug: "biography",
-    subtitle: "Lives, letters & craft",
-    tileBg: "bg-[var(--tile-cream)]",
-    icon: Compass,
-  },
+interface HomeShowcaseProps {
+  categories: CatalogueCategorySummary[];
+  availableBooks: CatalogueBookItem[];
+  newestBooks: CatalogueBookItem[];
+}
+
+const PASTEL_TILE_CLASSES = [
+  "bg-[var(--tile-peach)]",
+  "bg-[var(--tile-mint)]",
+  "bg-[var(--tile-blush)]",
+  "bg-[var(--tile-cream)]",
 ];
+
+const CATEGORY_ICONS = [Feather, Landmark, FlaskConical, Compass];
 
 const BORROWING_STEPS = [
   {
@@ -66,7 +55,11 @@ const BORROWING_STEPS = [
   },
 ];
 
-export function HomeShowcase() {
+export function HomeShowcase({
+  categories,
+  availableBooks,
+  newestBooks,
+}: HomeShowcaseProps) {
   return (
     <div>
       {/* Hero Band */}
@@ -165,29 +158,89 @@ export function HomeShowcase() {
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURED_CATEGORIES.map((category) => {
-            const Icon = category.icon;
+          {categories.slice(0, 4).map((category, index) => {
+            const Icon = CATEGORY_ICONS[index % CATEGORY_ICONS.length];
+            const tileBackgroundClass =
+              PASTEL_TILE_CLASSES[index % PASTEL_TILE_CLASSES.length];
             return (
               <Link
-                key={category.slug}
+                key={category.id}
                 href={`/catalogue?category=${category.slug}`}
                 className="group rounded-xl border border-[var(--border-subtle)] bg-white p-5 transition-shadow hover:shadow-sm"
               >
                 <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${category.tileBg} text-[var(--text-primary)]`}
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${tileBackgroundClass} text-[var(--text-primary)]`}
                 >
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h3 className="font-heading mt-4 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-terracotta)]">
                   {category.name}
                 </h3>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  {category.subtitle}
-                </p>
+                {category.description && (
+                  <p className="mt-1 line-clamp-2 text-sm text-[var(--text-secondary)]">
+                    {category.description}
+                  </p>
+                )}
               </Link>
             );
           })}
         </div>
+      </section>
+
+      {/* Available Now Grid */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-heading text-[1.75rem] font-bold text-[var(--text-primary)]">
+            Available Now
+          </h2>
+          <Link
+            href="/catalogue?available=true"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
+          >
+            <span>Browse All</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {availableBooks.length === 0 ? (
+          <p className="mt-4 text-sm text-[var(--text-secondary)]">
+            No books are currently available on the shelf.
+          </p>
+        ) : (
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {availableBooks.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Newest Arrivals Grid */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-heading text-[1.75rem] font-bold text-[var(--text-primary)]">
+            Newest Arrivals
+          </h2>
+          <Link
+            href="/catalogue?sort=newest"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
+          >
+            <span>Browse All</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {newestBooks.length === 0 ? (
+          <p className="mt-4 text-sm text-[var(--text-secondary)]">
+            No titles have been added to the catalogue yet.
+          </p>
+        ) : (
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {newestBooks.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* How Borrowing Works */}
