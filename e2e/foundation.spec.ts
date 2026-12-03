@@ -29,13 +29,18 @@ test.describe("Foundation & Warm Editorial Shell", () => {
     await expect(page.locator("footer")).toContainText("Civic Reading Room");
   });
 
-  test("blocks unauthenticated users from /member and /admin", async ({
+  test("blocks unauthenticated users from /member and /admin routes", async ({
     page,
   }) => {
-    await page.goto("/member");
-    await expect(page).toHaveURL(/\/sign-in/);
-
-    await page.goto("/admin");
-    await expect(page).toHaveURL(/\/sign-in/);
+    for (const protectedPath of [
+      "/member",
+      "/member/profile",
+      "/admin",
+      "/admin/applications",
+      "/admin/members",
+    ]) {
+      await page.goto(protectedPath);
+      await expect(page).toHaveURL(/\/sign-in/);
+    }
   });
 });
