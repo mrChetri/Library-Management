@@ -22,6 +22,7 @@ interface PublicShellProps {
   isSignedIn: boolean;
   userRole?: UserRole | null;
   categories?: PublicShellCategory[];
+  unreadNotificationsCount?: number;
 }
 
 export function PublicShell({
@@ -30,6 +31,7 @@ export function PublicShell({
   isSignedIn,
   userRole,
   categories = [],
+  unreadNotificationsCount = 0,
 }: PublicShellProps) {
   const isStaff = userRole === "LIBRARIAN" || userRole === "SUPER_ADMIN";
 
@@ -129,11 +131,22 @@ export function PublicShell({
           <div className="order-2 flex items-center gap-2.5 md:order-3">
             {isSignedIn && (
               <Link
-                href="/member"
-                aria-label="Notifications"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
+                href="/member/notifications"
+                aria-label={
+                  unreadNotificationsCount > 0
+                    ? `Notifications (${unreadNotificationsCount} unread)`
+                    : "Notifications"
+                }
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotificationsCount > 0 && (
+                  <span className="tabular-nums absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-terracotta)] px-1 text-[10px] font-bold leading-none text-white">
+                    {unreadNotificationsCount > 99
+                      ? "99+"
+                      : unreadNotificationsCount}
+                  </span>
+                )}
               </Link>
             )}
             <AccountControl

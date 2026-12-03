@@ -1,5 +1,6 @@
 import { recordAuditLog } from "@/shared/audit/auditLog";
 import { prisma } from "@/shared/db/prisma";
+import { dispatchNotification } from "@/shared/notifications/notify";
 import type {
   RecordFinePaymentInput,
   WaiveFineInput,
@@ -13,7 +14,7 @@ export async function recordFinePayment(
   input: RecordFinePaymentInput,
   staffId: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const fine = await tx.fine.findUnique({
       where: { id: input.fineId },
       include: { payment: true },
@@ -73,6 +74,19 @@ export async function recordFinePayment(
 
     return { fine: updatedFine, payment };
   });
+
+  try {
+    await dispatchNotification({
+      userId: result.fine.memberId,
+      type: "FINE_PAID",
+      title: "Fine Payment Recorded",
+      message: `Your offline payment of ₹${result.payment.amount} (${result.payment.paymentMethod}) has been recorded.`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return result;
 }
 
 /**

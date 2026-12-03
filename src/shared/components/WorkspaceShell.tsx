@@ -54,6 +54,7 @@ interface WorkspaceShellProps {
   isClerkEnabled: boolean;
   isSignedIn: boolean;
   notificationsHref: string;
+  unreadNotificationsCount?: number;
   children: React.ReactNode;
 }
 
@@ -84,6 +85,7 @@ export function WorkspaceShell({
   isClerkEnabled,
   isSignedIn,
   notificationsHref,
+  unreadNotificationsCount = 0,
   children,
 }: WorkspaceShellProps) {
   const pathname = usePathname();
@@ -209,10 +211,21 @@ export function WorkspaceShell({
             </Link>
             <Link
               href={notificationsHref}
-              aria-label="Notifications"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
+              aria-label={
+                unreadNotificationsCount > 0
+                  ? `Notifications (${unreadNotificationsCount} unread)`
+                  : "Notifications"
+              }
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
+              {unreadNotificationsCount > 0 && (
+                <span className="tabular-nums absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent-terracotta)] px-1 text-[10px] font-bold leading-none text-white">
+                  {unreadNotificationsCount > 99
+                    ? "99+"
+                    : unreadNotificationsCount}
+                </span>
+              )}
             </Link>
             <AccountControl
               isClerkEnabled={isClerkEnabled}

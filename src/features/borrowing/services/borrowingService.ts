@@ -1,6 +1,7 @@
 import type { UserProfile } from "@prisma/client";
 import { recordAuditLog } from "@/shared/audit/auditLog";
 import { prisma } from "@/shared/db/prisma";
+import { dispatchNotification } from "@/shared/notifications/notify";
 import {
   evaluateBorrowEligibility,
   getMemberBorrowingSummary,
@@ -59,7 +60,7 @@ export async function approveBorrowRequest(
   requestId: string,
   staffId: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const updatedRequest = await prisma.$transaction(async (tx) => {
     const request = await tx.borrowRequest.findUnique({
       where: { id: requestId },
     });
@@ -111,7 +112,7 @@ export async function approveBorrowRequest(
       data: { status: "HELD" },
     });
 
-    const updatedRequest = await tx.borrowRequest.update({
+    const updated = await tx.borrowRequest.update({
       where: { id: requestId },
       data: {
         status: "APPROVED",
@@ -138,8 +139,26 @@ export async function approveBorrowRequest(
       tx
     );
 
-    return updatedRequest;
+    return updated;
   });
+
+  try {
+    const expiryLabel = updatedRequest.holdExpiresAt
+      ? updatedRequest.holdExpiresAt.toLocaleDateString("en-IN", {
+          dateStyle: "medium",
+        })
+      : "the hold expires";
+    await dispatchNotification({
+      userId: updatedRequest.memberId,
+      type: "BORROW_REQUEST_APPROVED",
+      title: "Borrow Request Approved",
+      message: `Your borrow request has been approved. Please collect your reserved copy before ${expiryLabel}.`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return updatedRequest;
 }
 
 /**
@@ -155,7 +174,7 @@ export async function rejectBorrowRequest(
     throw new Error("Rejection reason is required.");
   }
 
-  return prisma.$transaction(async (tx) => {
+  const updatedRequest = await prisma.$transaction(async (tx) => {
     const request = await tx.borrowRequest.findUnique({
       where: { id: requestId },
     });
@@ -168,7 +187,7 @@ export async function rejectBorrowRequest(
       throw new Error("Only pending borrow requests can be rejected.");
     }
 
-    const updatedRequest = await tx.borrowRequest.update({
+    const updated = await tx.borrowRequest.update({
       where: { id: requestId },
       data: {
         status: "REJECTED",
@@ -192,8 +211,21 @@ export async function rejectBorrowRequest(
       tx
     );
 
-    return updatedRequest;
+    return updated;
   });
+
+  try {
+    await dispatchNotification({
+      userId: updatedRequest.memberId,
+      type: "BORROW_REQUEST_REJECTED",
+      title: "Borrow Request Rejected",
+      message: `Your borrow request was rejected. Reason: ${trimmedReason}`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return updatedRequest;
 }
 
 /**

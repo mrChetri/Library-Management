@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { isClerkConfigured } from "@/shared/auth/clerk-config";
 import { AuthError, requireUserProfile } from "@/shared/auth/guards";
+import { getUnreadNotificationCount } from "@/features/notifications/services/notificationService";
 import {
   WorkspaceShell,
   type WorkspaceNavItem,
@@ -25,8 +26,9 @@ export default async function MemberLayout({
     redirect("/sign-in");
   }
 
+  let profile;
   try {
-    await requireUserProfile();
+    profile = await requireUserProfile();
   } catch (error) {
     if (error instanceof AuthError && error.code === "UNAUTHENTICATED") {
       redirect("/sign-in");
@@ -46,6 +48,10 @@ export default async function MemberLayout({
     );
   }
 
+  const unreadNotificationsCount = await getUnreadNotificationCount(
+    profile.id
+  ).catch(() => 0);
+
   return (
     <WorkspaceShell
       workspaceTitle="Member Portal"
@@ -55,6 +61,7 @@ export default async function MemberLayout({
       isClerkEnabled={isClerkEnabled}
       isSignedIn={true}
       notificationsHref="/member/notifications"
+      unreadNotificationsCount={unreadNotificationsCount}
     >
       {children}
     </WorkspaceShell>

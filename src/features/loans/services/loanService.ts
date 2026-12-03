@@ -1,6 +1,7 @@
 import type { BookCopyStatus, FineType, LoanStatus, Prisma } from "@prisma/client";
 import { recordAuditLog } from "@/shared/audit/auditLog";
 import { prisma } from "@/shared/db/prisma";
+import { dispatchNotification } from "@/shared/notifications/notify";
 import type { ConfirmReturnInput, ReturnCondition } from "../schemas/loanSchema";
 import {
   calculateDueAt,
@@ -95,7 +96,7 @@ export async function confirmPhysicalHandover(
   staffId: string,
   now: Date = new Date()
 ) {
-  return prisma.$transaction(async (tx) => {
+  const loan = await prisma.$transaction(async (tx) => {
     const request = await tx.borrowRequest.findUnique({
       where: { id: borrowRequestId },
       include: {
@@ -149,7 +150,7 @@ export async function confirmPhysicalHandover(
       data: { status: "ON_LOAN" },
     });
 
-    const loan = await tx.loan.create({
+    const createdLoan = await tx.loan.create({
       data: {
         memberId: request.memberId,
         bookCopyId: request.allocatedCopyId,
@@ -166,7 +167,7 @@ export async function confirmPhysicalHandover(
         actorId: staffId,
         action: "LOAN_HANDOVER_CONFIRMED",
         entityType: "Loan",
-        entityId: loan.id,
+        entityId: createdLoan.id,
         metadata: {
           borrowRequestId: request.id,
           memberId: request.memberId,
@@ -177,8 +178,21 @@ export async function confirmPhysicalHandover(
       tx
     );
 
-    return loan;
+    return createdLoan;
   });
+
+  try {
+    await dispatchNotification({
+      userId: loan.memberId,
+      type: "LOAN_ISSUED",
+      title: "Book Issued",
+      message: `Your book has been handed over. Please return it by ${loan.dueAt.toLocaleDateString("en-IN", { dateStyle: "medium" })}.`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return loan;
 }
 
 /**
@@ -191,7 +205,7 @@ export async function confirmPhysicalReturn(
   staffId: string,
   now: Date = new Date()
 ) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const loan = await tx.loan.findUnique({
       where: { id: input.loanId },
     });
@@ -290,6 +304,21 @@ export async function confirmPhysicalReturn(
       manualFineAmount,
     };
   });
+
+  const fineTotal = result.overdueAmount + result.manualFineAmount;
+  const fineNote = fineTotal > 0 ? ` Total fine assessed: ₹${fineTotal}.` : "";
+  try {
+    await dispatchNotification({
+      userId: result.loan.memberId,
+      type: "LOAN_RETURNED",
+      title: "Book Return Recorded",
+      message: `Your loan return has been recorded (${result.loan.status}).${fineNote}`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return result;
 }
 
 /**

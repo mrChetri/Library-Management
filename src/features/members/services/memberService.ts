@@ -1,5 +1,6 @@
 import type { MembershipStatus, Prisma, UserProfile } from "@prisma/client";
 import { prisma } from "@/shared/db/prisma";
+import { dispatchNotification } from "@/shared/notifications/notify";
 import type { MembershipApplicationInput } from "../schemas/memberSchema";
 
 async function generateUniqueMembershipNumber(
@@ -98,7 +99,7 @@ export async function listManagedMembers(): Promise<UserProfile[]> {
 export async function approveMembershipApplication(
   memberId: string
 ): Promise<UserProfile> {
-  return prisma.$transaction(
+  const updated = await prisma.$transaction(
     async (tx) => {
       const applicant = await requireActiveApplicantWithStatus(
         tx,
@@ -122,6 +123,19 @@ export async function approveMembershipApplication(
     },
     { isolationLevel: "Serializable" }
   );
+
+  try {
+    await dispatchNotification({
+      userId: updated.id,
+      type: "MEMBERSHIP_APPROVED",
+      title: "Membership Approved",
+      message: `Your library membership (${updated.membershipNumber}) has been approved. You can now request to borrow books.`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return updated;
 }
 
 export async function rejectMembershipApplication(
@@ -135,13 +149,26 @@ export async function rejectMembershipApplication(
     "reject application"
   );
 
-  return prisma.userProfile.update({
+  const updated = await prisma.userProfile.update({
     where: { id: memberId },
     data: {
       membershipStatus: "REJECTED",
       rejectionReason: reason,
     },
   });
+
+  try {
+    await dispatchNotification({
+      userId: updated.id,
+      type: "MEMBERSHIP_REJECTED",
+      title: "Membership Application Rejected",
+      message: `Your membership application was rejected. Reason: ${reason}`,
+    });
+  } catch {
+    // Best-effort notification
+  }
+
+  return updated;
 }
 
 export async function suspendMember(
