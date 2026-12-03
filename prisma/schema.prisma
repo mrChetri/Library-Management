@@ -30,21 +30,66 @@ enum BookCopyStatus {
   WITHDRAWN
 }
 
+enum BorrowRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+  FULFILLED
+}
+
+enum LoanStatus {
+  ACTIVE
+  OVERDUE
+  RETURNED
+  RETURNED_DAMAGED
+  LOST
+}
+
+enum FineType {
+  OVERDUE
+  DAMAGE
+  LOST
+}
+
+enum FineStatus {
+  UNPAID
+  PAID
+  WAIVED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI_OFFLINE
+  OTHER
+}
+
 model UserProfile {
-  id               String           @id @default(cuid())
-  clerkUserId      String           @unique
-  email            String?
-  fullName         String?
-  phoneNumber      String?
-  address          String?
-  role             UserRole         @default(MEMBER)
-  membershipStatus MembershipStatus @default(NONE)
-  membershipNumber String?          @unique
-  rejectionReason  String?
-  suspendedReason  String?
-  archivedAt       DateTime?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  id                     String           @id @default(cuid())
+  clerkUserId            String           @unique
+  email                  String?
+  fullName               String?
+  phoneNumber            String?
+  address                String?
+  role                   UserRole         @default(MEMBER)
+  membershipStatus       MembershipStatus @default(NONE)
+  membershipNumber       String?          @unique
+  rejectionReason        String?
+  suspendedReason        String?
+  archivedAt             DateTime?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+  borrowRequests         BorrowRequest[]  @relation("MemberBorrowRequests")
+  reviewedBorrowRequests BorrowRequest[]  @relation("ReviewedBorrowRequests")
+  loans                  Loan[]           @relation("MemberLoans")
+  issuedLoans            Loan[]           @relation("IssuedLoans")
+  returnedLoans          Loan[]           @relation("ReturnedLoans")
+  fines                  Fine[]           @relation("MemberFines")
+  waivedFines            Fine[]           @relation("WaivedFines")
+  receivedFinePayments   FinePayment[]    @relation("ReceivedFinePayments")
+  notifications          Notification[]
+  auditLogs              AuditLog[]
 
   @@index([role])
   @@index([membershipStatus])
@@ -73,20 +118,21 @@ model Category {
 }
 
 model Book {
-  id              String         @id @default(cuid())
+  id              String          @id @default(cuid())
   title           String
   author          String
-  isbn            String?        @unique
+  isbn            String?         @unique
   publisher       String?
   publicationYear Int?
   description     String?
   shelfLocation   String
   coverImageUrl   String?
   archivedAt      DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
   categories      BookCategory[]
   copies          BookCopy[]
+  borrowRequests  BorrowRequest[]
 
   @@index([archivedAt])
   @@index([title])
@@ -104,15 +150,135 @@ model BookCategory {
 }
 
 model BookCopy {
-  id             String         @id @default(cuid())
+  id             String          @id @default(cuid())
   bookId         String
-  copyCode       String         @unique
+  copyCode       String          @unique
   barcode        String?
   conditionNotes String?
-  status         BookCopyStatus @default(AVAILABLE)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  book           Book           @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  status         BookCopyStatus  @default(AVAILABLE)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  book           Book            @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  borrowRequests BorrowRequest[]
+  loans          Loan[]
 
   @@index([bookId, status])
+}
+
+model BorrowRequest {
+  id              String              @id @default(cuid())
+  memberId        String
+  bookId          String
+  allocatedCopyId String?
+  status          BorrowRequestStatus @default(PENDING)
+  approvedAt      DateTime?
+  holdExpiresAt   DateTime?
+  reviewedById    String?
+  decisionReason  String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  member          UserProfile         @relation("MemberBorrowRequests", fields: [memberId], references: [id])
+  book            Book                @relation(fields: [bookId], references: [id])
+  allocatedCopy   BookCopy?           @relation(fields: [allocatedCopyId], references: [id])
+  reviewedBy      UserProfile?        @relation("ReviewedBorrowRequests", fields: [reviewedById], references: [id])
+  loan            Loan?
+
+  @@index([memberId, status])
+  @@index([status, holdExpiresAt])
+  @@index([bookId, status])
+}
+
+model Loan {
+  id              String         @id @default(cuid())
+  memberId        String
+  bookCopyId      String
+  borrowRequestId String?        @unique
+  issuedById      String
+  returnedToId    String?
+  issuedAt        DateTime       @default(now())
+  dueAt           DateTime
+  returnedAt      DateTime?
+  status          LoanStatus     @default(ACTIVE)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  member          UserProfile    @relation("MemberLoans", fields: [memberId], references: [id])
+  bookCopy        BookCopy       @relation(fields: [bookCopyId], references: [id])
+  borrowRequest   BorrowRequest? @relation(fields: [borrowRequestId], references: [id])
+  issuedBy        UserProfile    @relation("IssuedLoans", fields: [issuedById], references: [id])
+  returnedTo      UserProfile?   @relation("ReturnedLoans", fields: [returnedToId], references: [id])
+  fines           Fine[]
+
+  @@index([memberId, status])
+  @@index([status, dueAt])
+  @@index([bookCopyId, status])
+}
+
+model Fine {
+  id                String       @id @default(cuid())
+  memberId          String
+  loanId            String
+  type              FineType
+  amount            Int
+  dailyRateSnapshot Int?
+  overdueDays       Int?
+  reason            String?
+  status            FineStatus   @default(UNPAID)
+  waivedById        String?
+  waiveReason       String?
+  waivedAt          DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  member            UserProfile  @relation("MemberFines", fields: [memberId], references: [id])
+  loan              Loan         @relation(fields: [loanId], references: [id])
+  waivedBy          UserProfile? @relation("WaivedFines", fields: [waivedById], references: [id])
+  payment           FinePayment?
+
+  @@index([memberId, status])
+  @@index([loanId])
+}
+
+model FinePayment {
+  id            String        @id @default(cuid())
+  fineId        String        @unique
+  amount        Int
+  receivedById  String
+  paymentMethod PaymentMethod
+  reference     String?
+  notes         String?
+  paidAt        DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  fine          Fine          @relation(fields: [fineId], references: [id])
+  receivedBy    UserProfile   @relation("ReceivedFinePayments", fields: [receivedById], references: [id])
+
+  @@index([paidAt])
+}
+
+model Notification {
+  id             String      @id @default(cuid())
+  userId         String
+  type           String
+  title          String
+  message        String
+  readAt         DateTime?
+  emailSentAt    DateTime?
+  idempotencyKey String?     @unique
+  createdAt      DateTime    @default(now())
+  user           UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime    @default(now())
+  actor      UserProfile @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }
