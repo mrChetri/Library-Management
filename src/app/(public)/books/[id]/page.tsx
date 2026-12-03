@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { isClerkConfigured } from "@/shared/auth/clerk-config";
 import { getCurrentUserProfile } from "@/shared/auth/guards";
+import { evaluateBorrowEligibility } from "@/features/borrowing/services/eligibilityService";
 import { getBookDetailById } from "@/features/catalogue/services/catalogueService";
 import { BookDetailView } from "@/features/catalogue/components/BookDetailView";
 
@@ -23,5 +24,16 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
     notFound();
   }
 
-  return <BookDetailView book={book} isSignedIn={Boolean(profile)} />;
+  const eligibility = profile
+    ? await evaluateBorrowEligibility(profile.id, book.id)
+    : null;
+
+  return (
+    <BookDetailView
+      book={book}
+      isSignedIn={Boolean(profile)}
+      membershipStatus={profile?.membershipStatus ?? null}
+      eligibility={eligibility}
+    />
+  );
 }
