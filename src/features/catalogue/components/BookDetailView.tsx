@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { MembershipStatus } from "@prisma/client";
 import { ArrowLeft, MapPin } from "lucide-react";
-import type { BorrowEligibilityResult } from "@/features/borrowing/services/eligibilityService";
+import type { BorrowEligibilityResult } from "@/shared/types/borrowing";
 import type { CatalogueBookDetail } from "../types/catalogueTypes";
 import { BookCover } from "./BookCover";
 import { RequestBorrowPrompt } from "./RequestBorrowPrompt";
@@ -11,6 +11,9 @@ interface BookDetailViewProps {
   isSignedIn: boolean;
   membershipStatus?: MembershipStatus | null;
   eligibility?: BorrowEligibilityResult | null;
+  onSubmitBorrowRequest?: (
+    input: { bookId: string }
+  ) => Promise<{ ok: true; data?: unknown } | { ok: false; error: string }>;
 }
 
 export function BookDetailView({
@@ -18,6 +21,7 @@ export function BookDetailView({
   isSignedIn,
   membershipStatus,
   eligibility,
+  onSubmitBorrowRequest,
 }: BookDetailViewProps) {
   const isAvailable = book.availableCopiesCount > 0;
 
@@ -123,6 +127,7 @@ export function BookDetailView({
             isSignedIn={isSignedIn}
             membershipStatus={membershipStatus}
             eligibility={eligibility}
+            onSubmitBorrowRequest={onSubmitBorrowRequest}
           />
         </div>
       </div>

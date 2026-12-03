@@ -1,5 +1,8 @@
 import type { MembershipStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/shared/db/prisma";
+import type { BorrowEligibilityResult } from "@/shared/types/borrowing";
+
+export type { BorrowEligibilityResult };
 
 export const MAX_ACTIVE_LOANS_AND_HOLDS = 3;
 export const MAX_OPEN_BORROW_REQUESTS = 5;
@@ -8,11 +11,6 @@ export type EligibilityDb = Pick<
   Prisma.TransactionClient,
   "userProfile" | "loan" | "fine" | "borrowRequest"
 >;
-
-export interface BorrowEligibilityResult {
-  eligible: boolean;
-  reasons: string[];
-}
 
 export interface BorrowEligibilitySnapshot {
   membershipStatus: MembershipStatus;

@@ -4,8 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { MembershipStatus } from "@prisma/client";
 import { AlertCircle, BookOpen, CheckCircle2 } from "lucide-react";
-import { submitBorrowRequestAction } from "@/features/borrowing/actions/borrowingActions";
-import type { BorrowEligibilityResult } from "@/features/borrowing/services/eligibilityService";
+import type { BorrowEligibilityResult } from "@/shared/types/borrowing";
 
 interface RequestBorrowPromptProps {
   bookId: string;
@@ -14,6 +13,9 @@ interface RequestBorrowPromptProps {
   isSignedIn: boolean;
   membershipStatus?: MembershipStatus | null;
   eligibility?: BorrowEligibilityResult | null;
+  onSubmitBorrowRequest?: (
+    input: { bookId: string }
+  ) => Promise<{ ok: true; data?: unknown } | { ok: false; error: string }>;
 }
 
 export function RequestBorrowPrompt({
@@ -23,6 +25,7 @@ export function RequestBorrowPrompt({
   isSignedIn,
   membershipStatus,
   eligibility,
+  onSubmitBorrowRequest,
 }: RequestBorrowPromptProps) {
   const [submitted, setSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -115,7 +118,11 @@ export function RequestBorrowPrompt({
           onClick={() => {
             setErrorMessage(null);
             startTransition(async () => {
-              const result = await submitBorrowRequestAction({ bookId });
+              if (!onSubmitBorrowRequest) {
+                setErrorMessage("Borrowing action is unavailable.");
+                return;
+              }
+              const result = await onSubmitBorrowRequest({ bookId });
               if (!result.ok) {
                 setErrorMessage(result.error);
                 return;

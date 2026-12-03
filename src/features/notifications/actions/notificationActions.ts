@@ -1,11 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { AuthError, requireUserProfile } from "@/shared/auth/guards";
 import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "../services/notificationService";
+
+const markNotificationReadSchema = z.object({
+  notificationId: z.string().trim().min(1, "Notification ID is required."),
+});
 
 export type NotificationActionResult =
   | { success: true }
@@ -26,12 +31,16 @@ export async function markNotificationReadAction(
 ): Promise<NotificationActionResult> {
   try {
     const profile = await requireUserProfile();
-    const trimmedId = notificationId.trim();
-    if (!trimmedId) {
-      return { success: false, error: "Notification ID is required." };
+    const parsed = markNotificationReadSchema.safeParse({ notificationId });
+    if (!parsed.success) {
+      return {
+        success: false,
+        error:
+          parsed.error.issues[0]?.message ?? "Notification ID is required.",
+      };
     }
 
-    await markNotificationRead(trimmedId, profile.id);
+    await markNotificationRead(parsed.data.notificationId, profile.id);
     revalidatePath("/member/notifications");
     revalidatePath("/member");
     revalidatePath("/");

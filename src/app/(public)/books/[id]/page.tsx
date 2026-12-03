@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { isClerkConfigured } from "@/shared/auth/clerk-config";
 import { getCurrentUserProfile } from "@/shared/auth/guards";
 import { evaluateBorrowEligibility } from "@/features/borrowing/services/eligibilityService";
+import { submitBorrowRequestAction } from "@/features/borrowing/actions/borrowingActions";
 import { getBookDetailById } from "@/features/catalogue/services/catalogueService";
 import { BookDetailView } from "@/features/catalogue/components/BookDetailView";
 
@@ -34,6 +35,7 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
       isSignedIn={Boolean(profile)}
       membershipStatus={profile?.membershipStatus ?? null}
       eligibility={eligibility}
+      onSubmitBorrowRequest={submitBorrowRequestAction}
     />
   );
 }
