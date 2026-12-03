@@ -1,0 +1,251 @@
+import Link from "next/link";
+import {
+  Bell,
+  BookOpen,
+  ChevronDown,
+  Clock,
+  MapPin,
+  Search,
+} from "lucide-react";
+import type { UserRole } from "@prisma/client";
+import { AccountControl } from "./AccountControl";
+
+interface PublicShellProps {
+  children: React.ReactNode;
+  isClerkEnabled: boolean;
+  isSignedIn: boolean;
+  userRole?: UserRole | null;
+}
+
+export function PublicShell({
+  children,
+  isClerkEnabled,
+  isSignedIn,
+  userRole,
+}: PublicShellProps) {
+  const isStaff = userRole === "LIBRARIAN" || userRole === "SUPER_ADMIN";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Top Utility Strip */}
+      <div className="bg-[var(--accent-terracotta)] text-white">
+        <div className="mx-auto flex min-h-9 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs font-medium sm:px-6">
+          <p className="tracking-wide">
+            Free Borrowing for Members • 2-Day Hold Window • 14-Day Loans
+          </p>
+          <div className="flex items-center gap-4">
+            <Link
+              href="#library-hours"
+              className="inline-flex items-center gap-1 hover:underline underline-offset-4"
+            >
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Library Hours</span>
+            </Link>
+            <Link
+              href={isStaff ? "/admin" : "/member"}
+              className="hover:underline underline-offset-4"
+            >
+              {isStaff ? "Staff Console" : "Member Portal"}
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Header */}
+      <header className="border-b border-[var(--border-subtle)] bg-white">
+        <div className="mx-auto flex min-h-[76px] max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-[var(--text-primary)]"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-blush)] text-[var(--accent-terracotta)]">
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="leading-tight">
+              <span className="font-heading block text-lg font-bold tracking-tight">
+                Civic Reading Room
+              </span>
+              <span className="block text-xs text-[var(--text-muted)]">
+                Public Lending Library
+              </span>
+            </div>
+          </Link>
+
+          {/* Pill Search Bar */}
+          <form
+            action="/catalogue"
+            method="get"
+            role="search"
+            className="order-3 flex w-full items-center rounded-full border border-[var(--border-subtle)] bg-white p-1 shadow-xs focus-within:border-[var(--border-navy)] md:order-2 md:max-w-xl"
+          >
+            <label htmlFor="header-category" className="sr-only">
+              Category
+            </label>
+            <select
+              id="header-category"
+              name="category"
+              defaultValue=""
+              className="hidden cursor-pointer rounded-l-full bg-transparent py-1.5 pl-3.5 pr-2 text-sm font-medium text-[var(--text-primary)] focus:outline-none sm:block"
+            >
+              <option value="">All Categories</option>
+              <option value="fiction">Fiction</option>
+              <option value="history">History</option>
+              <option value="science">Science</option>
+              <option value="biography">Biography</option>
+            </select>
+            <span
+              className="hidden h-5 w-px bg-[var(--border-subtle)] sm:block"
+              aria-hidden="true"
+            />
+            <label htmlFor="header-search" className="sr-only">
+              Search books by title, author, or ISBN
+            </label>
+            <input
+              id="header-search"
+              name="q"
+              type="search"
+              placeholder="Search by title, author, or ISBN..."
+              className="w-full bg-transparent px-3.5 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search catalogue"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-terracotta)] text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          {/* Account & Notifications */}
+          <div className="order-2 flex items-center gap-2.5 md:order-3">
+            {isSignedIn && (
+              <Link
+                href="/member"
+                aria-label="Notifications"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
+            <AccountControl
+              isClerkEnabled={isClerkEnabled}
+              isSignedIn={isSignedIn}
+            />
+          </div>
+        </div>
+
+        {/* Secondary Navigation Bar */}
+        <nav
+          aria-label="Primary catalogue navigation"
+          className="bg-[var(--bg-rose-bar)] text-white"
+        >
+          <div className="mx-auto flex min-h-12 max-w-7xl flex-wrap items-center gap-2 px-4 sm:gap-6 sm:px-6">
+            <Link
+              href="/#featured-categories"
+              className="inline-flex h-12 items-center gap-2 bg-[var(--text-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1d303c]"
+            >
+              <span>Categories</span>
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <div className="flex flex-wrap items-center gap-5 py-2 text-sm font-medium">
+              <Link
+                href="/catalogue"
+                className="hover:underline underline-offset-4"
+              >
+                Catalogue
+              </Link>
+              <Link
+                href="/catalogue?available=true"
+                className="hover:underline underline-offset-4"
+              >
+                Available Now
+              </Link>
+              <Link
+                href="/#how-borrowing-works"
+                className="hover:underline underline-offset-4"
+              >
+                How Borrowing Works
+              </Link>
+              <Link
+                href={isStaff ? "/admin" : "/member"}
+                className="hover:underline underline-offset-4"
+              >
+                {isStaff ? "Staff Console" : "Member Portal"}
+              </Link>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      <main className="flex-1">{children}</main>
+
+      {/* Slate Navy Footer */}
+      <footer
+        id="library-hours"
+        className="bg-[var(--text-primary)] text-white"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <BookOpen
+                className="h-5 w-5 text-[var(--accent-terracotta)]"
+                aria-hidden="true"
+              />
+              <span className="font-heading text-lg font-bold">
+                Civic Reading Room
+              </span>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              A calm public lending library for community reading, verified
+              physical copy tracking, and transparent borrowing.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-slate-200">
+              Location & Hours
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-300">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>14 Heritage Lane, Reading District</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Tue – Sun: 9:30 AM – 6:30 PM (Closed Mondays)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-sm font-semibold uppercase tracking-wider text-slate-200">
+              Quick Links
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-300">
+              <li>
+                <Link href="/catalogue" className="hover:text-white">
+                  Browse Catalogue
+                </Link>
+              </li>
+              <li>
+                <Link href="/member" className="hover:text-white">
+                  Member Portal
+                </Link>
+              </li>
+              {isStaff && (
+                <li>
+                  <Link href="/admin" className="hover:text-white">
+                    Staff Console
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10 py-4 text-center text-xs text-slate-400">
+          Civic Reading Room • Public Library Management System
+        </div>
+      </footer>
+    </div>
+  );
+}

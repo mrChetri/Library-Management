@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  LIBRARIAN
+  SUPER_ADMIN
+}
+
+enum MembershipStatus {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+model UserProfile {
+  id               String           @id @default(cuid())
+  clerkUserId      String           @unique
+  email            String?
+  fullName         String?
+  phoneNumber      String?
+  address          String?
+  role             UserRole         @default(MEMBER)
+  membershipStatus MembershipStatus @default(NONE)
+  membershipNumber String?          @unique
+  rejectionReason  String?
+  suspendedReason  String?
+  archivedAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([role])
+  @@index([membershipStatus])
+  @@index([archivedAt])
+}
+
+model LibrarySetting {
+  id             String   @id @default("default")
+  dailyFineRate  Int      @default(10)
+  holdExpiryDays Int      @default(2)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
