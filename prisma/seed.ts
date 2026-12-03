@@ -141,6 +141,7 @@ async function seedSampleCatalogue() {
         publicationYear: item.publicationYear,
         description: item.description,
         shelfLocation: item.shelfLocation,
+        coverImageUrl: `https://covers.openlibrary.org/b/isbn/${item.isbn}-L.jpg`,
       },
       create: {
         title: item.title,
@@ -150,6 +151,7 @@ async function seedSampleCatalogue() {
         publicationYear: item.publicationYear,
         description: item.description,
         shelfLocation: item.shelfLocation,
+        coverImageUrl: `https://covers.openlibrary.org/b/isbn/${item.isbn}-L.jpg`,
       },
     });
 

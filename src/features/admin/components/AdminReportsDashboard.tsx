@@ -77,7 +77,7 @@ export function AdminReportsDashboard({
             Operational Reports
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Live circulation queues, BookCopy inventory health, and Fine
+            Live circulation queues, physical copy inventory, and fine
             collection totals.
           </p>
         </div>
@@ -138,7 +138,7 @@ export function AdminReportsDashboard({
             {reports.pendingBorrowRequestsCount}
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            BorrowRequests awaiting staff review
+            Borrow requests awaiting staff review
           </p>
         </Link>
 
@@ -168,7 +168,7 @@ export function AdminReportsDashboard({
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[var(--text-primary)]" />
               <h2 className="font-heading text-base font-semibold text-[var(--text-primary)]">
-                BookCopy Status Breakdown
+                Physical Copy Inventory
               </h2>
             </div>
             <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">

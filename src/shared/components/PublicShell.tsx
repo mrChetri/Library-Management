@@ -86,7 +86,7 @@ export function PublicShell({
             action="/catalogue"
             method="get"
             role="search"
-            className="order-3 flex w-full items-center rounded-full border border-[var(--border-subtle)] bg-white p-1 shadow-xs focus-within:border-[var(--border-navy)] md:order-2 md:max-w-xl"
+            className="order-3 flex w-full items-center rounded-full border border-[var(--border-subtle)] bg-white p-1 shadow-sm focus-within:border-[var(--border-navy)] md:order-2 md:max-w-xl"
           >
             <label htmlFor="header-category" className="sr-only">
               Category
