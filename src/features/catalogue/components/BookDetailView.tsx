@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { MembershipStatus } from "@prisma/client";
 import { ArrowLeft, MapPin } from "lucide-react";
+import type { BorrowEligibilityResult } from "@/features/borrowing/services/eligibilityService";
 import type { CatalogueBookDetail } from "../types/catalogueTypes";
 import { BookCover } from "./BookCover";
 import { RequestBorrowPrompt } from "./RequestBorrowPrompt";
@@ -7,9 +9,16 @@ import { RequestBorrowPrompt } from "./RequestBorrowPrompt";
 interface BookDetailViewProps {
   book: CatalogueBookDetail;
   isSignedIn: boolean;
+  membershipStatus?: MembershipStatus | null;
+  eligibility?: BorrowEligibilityResult | null;
 }
 
-export function BookDetailView({ book, isSignedIn }: BookDetailViewProps) {
+export function BookDetailView({
+  book,
+  isSignedIn,
+  membershipStatus,
+  eligibility,
+}: BookDetailViewProps) {
   const isAvailable = book.availableCopiesCount > 0;
 
   return (
@@ -108,9 +117,12 @@ export function BookDetailView({ book, isSignedIn }: BookDetailViewProps) {
           </dl>
 
           <RequestBorrowPrompt
+            bookId={book.id}
             bookTitle={book.title}
             availableCopiesCount={book.availableCopiesCount}
             isSignedIn={isSignedIn}
+            membershipStatus={membershipStatus}
+            eligibility={eligibility}
           />
         </div>
       </div>
