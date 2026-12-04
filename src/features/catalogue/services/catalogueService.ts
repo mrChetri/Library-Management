@@ -181,6 +181,7 @@ export async function getBookDetailById(
 
   return {
     ...mapBookToCatalogueItem(book),
+    language: book.language,
     publisher: book.publisher,
     publicationYear: book.publicationYear,
     description: book.description,

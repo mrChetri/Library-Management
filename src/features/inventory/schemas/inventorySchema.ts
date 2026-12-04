@@ -19,6 +19,7 @@ export const createBookSchema = z.object({
     .trim()
     .min(1, "Author is required")
     .max(160, "Author must be at most 160 characters"),
+  language: optionalTrimmedString(80, "Language"),  
   isbn: optionalTrimmedString(32, "ISBN"),
   publisher: optionalTrimmedString(160, "Publisher"),
   publicationYear: z

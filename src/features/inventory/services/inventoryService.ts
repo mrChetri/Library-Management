@@ -109,6 +109,7 @@ export async function createBook(
       data: {
         title: input.title,
         author: input.author,
+        language: input.language || null,
         isbn: normalizedIsbn,
         publisher: input.publisher || null,
         publicationYear: input.publicationYear ?? null,
@@ -166,6 +167,7 @@ export async function updateBook(
       data: {
         title: input.title,
         author: input.author,
+        language: input.language || null,
         isbn: normalizedIsbn,
         publisher: input.publisher || null,
         publicationYear: input.publicationYear ?? null,

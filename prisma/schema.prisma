@@ -121,6 +121,7 @@ model Book {
   id              String          @id @default(cuid())
   title           String
   author          String
+  language        String?
   isbn            String?         @unique
   publisher       String?
   publicationYear Int?

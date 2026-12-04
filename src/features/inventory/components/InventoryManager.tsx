@@ -37,6 +37,7 @@ export interface InventoryCopyRow {
 export interface InventoryBookRow {
   id: string;
   title: string;
+  language: string | null;
   author: string;
   isbn: string | null;
   publisher: string | null;
@@ -104,6 +105,7 @@ export function InventoryManager({
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [isbn, setIsbn] = useState("");
+  const [language, setLanguage] = useState("");
   const [publisher, setPublisher] = useState("");
   const [publicationYear, setPublicationYear] = useState("");
   const [shelfLocation, setShelfLocation] = useState("");
@@ -150,17 +152,18 @@ export function InventoryManager({
 
   const activeCopiesBook = useMemo(
     () => initialBooks.find((book) => book.id === copiesBookId) ?? null,
-    [initialBooks, copiesBookId]
+    [initialBooks, copiesBookId],
   );
 
   const archiveTargetBook = useMemo(
     () => initialBooks.find((book) => book.id === archiveConfirmBookId) ?? null,
-    [initialBooks, archiveConfirmBookId]
+    [initialBooks, archiveConfirmBookId],
   );
 
   function resetBookForm() {
     setEditingBookId(null);
     setTitle("");
+    setLanguage(""); //This ensures that when someone starts adding a new book, an old book's language doesn't remain in the form.
     setAuthor("");
     setIsbn("");
     setPublisher("");
@@ -182,11 +185,12 @@ export function InventoryManager({
   function handleOpenEdit(book: InventoryBookRow) {
     setEditingBookId(book.id);
     setTitle(book.title);
+    setLanguage(book.language ?? ""); //This makes the existing language appear when the librarian edits a book.
     setAuthor(book.author);
     setIsbn(book.isbn ?? "");
     setPublisher(book.publisher ?? "");
     setPublicationYear(
-      book.publicationYear ? String(book.publicationYear) : ""
+      book.publicationYear ? String(book.publicationYear) : "",
     );
     setShelfLocation(book.shelfLocation);
     setCoverImageUrl(book.coverImageUrl ?? "");
@@ -201,13 +205,11 @@ export function InventoryManager({
     setSelectedCategoryIds((prev) =>
       prev.includes(categoryId)
         ? prev.filter((id) => id !== categoryId)
-        : [...prev, categoryId]
+        : [...prev, categoryId],
     );
   }
 
-  async function handleCoverUpload(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
+  async function handleCoverUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) {
       return;
@@ -230,7 +232,7 @@ export function InventoryManager({
 
       if (!signRes.ok || !signData.configured) {
         setUploadStatus(
-          "Cloudinary upload is not configured. Paste an image URL instead."
+          "Cloudinary upload is not configured. Paste an image URL instead.",
         );
         return;
       }
@@ -248,7 +250,7 @@ export function InventoryManager({
         {
           method: "POST",
           body: formData,
-        }
+        },
       );
       const uploadJson = (await uploadRes.json()) as {
         secure_url?: string;
@@ -256,7 +258,8 @@ export function InventoryManager({
       };
       if (!uploadRes.ok || !uploadJson.secure_url) {
         setUploadStatus(
-          uploadJson.error?.message ?? "Cover upload failed. Paste URL instead."
+          uploadJson.error?.message ??
+            "Cover upload failed. Paste URL instead.",
         );
         return;
       }
@@ -284,6 +287,7 @@ export function InventoryManager({
     const payload = {
       title,
       author,
+      language, //Now the language will travel along with the other submitted book fields
       isbn,
       publisher,
       publicationYear: parsedYear,
@@ -505,6 +509,24 @@ export function InventoryManager({
                 onChange={(e) => setIsbn(e.target.value)}
                 placeholder="978-0-441-47812-5"
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="book-language"
+                className="block text-sm font-medium text-[var(--text-primary)]"
+              >
+                Language (optional)
+              </label>
+
+              <input
+                id="book-language"
+                type="text"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                placeholder="e.g., English"
+                className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] px-3 py-2 text-sm text-[var(--text-primary)]"
               />
             </div>
 
@@ -735,7 +757,7 @@ export function InventoryManager({
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {filteredBooks.map((book) => {
                   const availableCount = book.copies.filter(
-                    (c) => c.status === "AVAILABLE"
+                    (c) => c.status === "AVAILABLE",
                   ).length;
                   const totalCount = book.copies.length;
 
@@ -780,7 +802,10 @@ export function InventoryManager({
                             onClick={() => setCopiesBookId(book.id)}
                             className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-blush)]"
                           >
-                            <CopyPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <CopyPlus
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                             <span>Copies</span>
                           </button>
                           <button
@@ -788,7 +813,10 @@ export function InventoryManager({
                             onClick={() => handleOpenEdit(book)}
                             className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-blush)]"
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Pencil
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                             <span>Edit</span>
                           </button>
                           {!book.archivedAt && (
@@ -797,7 +825,10 @@ export function InventoryManager({
                               onClick={() => setArchiveConfirmBookId(book.id)}
                               className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--status-danger-text)] hover:bg-[var(--status-danger-bg)]"
                             >
-                              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Archive
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
                               <span>Archive</span>
                             </button>
                           )}
@@ -910,7 +941,7 @@ export function InventoryManager({
                       copy.status === "HELD" || copy.status === "ON_LOAN";
                     const draft = copyStatusDrafts[copy.id] ?? {
                       status: MANAGEABLE_COPY_STATUSES.includes(
-                        copy.status as ManageableStatus
+                        copy.status as ManageableStatus,
                       )
                         ? (copy.status as ManageableStatus)
                         : "AVAILABLE",

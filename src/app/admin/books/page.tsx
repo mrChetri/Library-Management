@@ -43,6 +43,7 @@ export default async function AdminBooksPage() {
         id: book.id,
         title: book.title,
         author: book.author,
+        language: book.language,
         isbn: book.isbn,
         publisher: book.publisher,
         publicationYear: book.publicationYear,

@@ -19,6 +19,7 @@ export interface CatalogueBookItem {
 }
 
 export interface CatalogueBookDetail extends CatalogueBookItem {
+  language: string | null;
   publisher: string | null;
   publicationYear: number | null;
   description: string | null;

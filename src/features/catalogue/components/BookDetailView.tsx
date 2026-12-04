@@ -107,6 +107,16 @@ export function BookDetailView({
                 </dd>
               </div>
             )}
+            {book.language && (
+              <div>
+                <dt className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  Language
+                </dt>
+                <dd className="mt-1 font-medium text-[var(--text-primary)]">
+                  {book.language}
+                </dd>
+              </div>
+            )}
             {book.publisher && (
               <div>
                 <dt className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
