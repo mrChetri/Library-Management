@@ -179,7 +179,7 @@ export async function confirmPhysicalHandover(
     );
 
     return createdLoan;
-  });
+  }, { timeout: 15_000 });
 
   try {
     await dispatchNotification({

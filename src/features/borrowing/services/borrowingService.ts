@@ -140,7 +140,7 @@ export async function approveBorrowRequest(
     );
 
     return updated;
-  });
+  }, { timeout: 15_000 });
 
   try {
     const expiryLabel = updatedRequest.holdExpiresAt
@@ -212,7 +212,7 @@ export async function rejectBorrowRequest(
     );
 
     return updated;
-  });
+  }, { timeout: 15_000 });
 
   try {
     await dispatchNotification({
