@@ -1,3 +1,5 @@
+import { auth } from "@clerk/nextjs/server";
+import { isClerkConfigured } from "@/shared/auth/clerk-config";
 import { HomeShowcase } from "@/features/catalogue/components/HomeShowcase";
 import {
   listActiveCategories,
@@ -7,12 +9,13 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, availableBooks, newestBooks] = await Promise.all([
+  const [categories, availableBooks, newestBooks, session] = await Promise.all([
     listActiveCategories().catch(() => []),
     searchCatalogueBooks({ availableOnly: true, sort: "newest", limit: 4 }).catch(
       () => []
     ),
     searchCatalogueBooks({ sort: "newest", limit: 4 }).catch(() => []),
+    isClerkConfigured() ? auth() : Promise.resolve(null),
   ]);
 
   return (
@@ -20,6 +23,7 @@ export default async function HomePage() {
       categories={categories}
       availableBooks={availableBooks}
       newestBooks={newestBooks}
+      isSignedIn={Boolean(session?.userId)}
     />
   );
 }
