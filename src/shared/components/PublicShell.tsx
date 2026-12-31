@@ -34,9 +34,19 @@ export function PublicShell({
   unreadNotificationsCount = 0,
 }: PublicShellProps) {
   const isStaff = userRole === "LIBRARIAN" || userRole === "SUPER_ADMIN";
+  const memberPortalHref = isSignedIn
+    ? "/member"
+    : "/sign-in?redirect_url=%2Fmember";
+  const portalHref = isStaff ? "/admin" : memberPortalHref;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-semibold text-[var(--text-primary)] focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to main content
+      </a>
       {/* Top Utility Strip */}
       <div className="bg-[var(--accent-terracotta)] text-white">
         <div className="mx-auto flex min-h-9 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs font-medium sm:px-6">
@@ -52,7 +62,7 @@ export function PublicShell({
               <span>Library Hours</span>
             </Link>
             <Link
-              href={isStaff ? "/admin" : "/member"}
+              href={portalHref}
               className="hover:underline underline-offset-4"
             >
               {isStaff ? "Staff Console" : "Member Portal"}
@@ -86,7 +96,7 @@ export function PublicShell({
             action="/catalogue"
             method="get"
             role="search"
-            className="order-3 flex w-full items-center rounded-full border border-[var(--border-subtle)] bg-white p-1 shadow-sm focus-within:border-[var(--border-navy)] md:order-2 md:max-w-xl"
+            className="order-3 flex w-full min-w-0 items-center rounded-full border border-[var(--border-subtle)] bg-white p-1 shadow-sm focus-within:border-[var(--border-navy)] md:order-2 md:w-auto md:flex-1 md:max-w-xl"
           >
             <label htmlFor="header-category" className="sr-only">
               Category
@@ -95,7 +105,7 @@ export function PublicShell({
               id="header-category"
               name="category"
               defaultValue=""
-              className="hidden cursor-pointer rounded-l-full bg-transparent py-1.5 pl-3.5 pr-2 text-sm font-medium text-[var(--text-primary)] focus:outline-none sm:block"
+              className="hidden min-h-11 max-w-40 cursor-pointer rounded-l-full bg-transparent py-1.5 pl-3.5 pr-2 text-sm font-medium text-[var(--text-primary)] focus:outline-none sm:block"
             >
               <option value="">All Categories</option>
               {categories.map((category) => (
@@ -116,12 +126,12 @@ export function PublicShell({
               name="q"
               type="search"
               placeholder="Search by title, author, or ISBN..."
-              className="w-full bg-transparent px-3.5 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              className="min-h-11 min-w-0 flex-1 bg-transparent px-3.5 py-1.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Search catalogue"
-              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-terracotta)] text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--accent-terracotta)] text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -137,7 +147,7 @@ export function PublicShell({
                     ? `Notifications (${unreadNotificationsCount} unread)`
                     : "Notifications"
                 }
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
+                className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush)]"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadNotificationsCount > 0 && (
@@ -185,28 +195,28 @@ export function PublicShell({
                 ))}
               </div>
             </details>
-            <div className="flex flex-wrap items-center gap-5 py-2 text-sm font-medium">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-5 py-1 text-sm font-medium">
               <Link
                 href="/catalogue"
-                className="hover:underline underline-offset-4"
+                className="inline-flex min-h-11 items-center px-1 hover:underline underline-offset-4"
               >
                 Catalogue
               </Link>
               <Link
                 href="/catalogue?available=true"
-                className="hover:underline underline-offset-4"
+                className="inline-flex min-h-11 items-center px-1 hover:underline underline-offset-4"
               >
                 Available Now
               </Link>
               <Link
                 href="/#how-borrowing-works"
-                className="hover:underline underline-offset-4"
+                className="inline-flex min-h-11 items-center px-1 hover:underline underline-offset-4"
               >
                 How Borrowing Works
               </Link>
               <Link
-                href={isStaff ? "/admin" : "/member"}
-                className="hover:underline underline-offset-4"
+                href={portalHref}
+                className="inline-flex min-h-11 items-center px-1 hover:underline underline-offset-4"
               >
                 {isStaff ? "Staff Console" : "Member Portal"}
               </Link>
@@ -215,7 +225,7 @@ export function PublicShell({
         </nav>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
 
       {/* Slate Navy Footer */}
       <footer
@@ -266,7 +276,7 @@ export function PublicShell({
                 </Link>
               </li>
               <li>
-                <Link href="/member" className="hover:text-white">
+                <Link href={memberPortalHref} className="hover:text-white">
                   Member Portal
                 </Link>
               </li>

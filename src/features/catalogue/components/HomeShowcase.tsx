@@ -21,6 +21,7 @@ interface HomeShowcaseProps {
   categories: CatalogueCategorySummary[];
   availableBooks: CatalogueBookItem[];
   newestBooks: CatalogueBookItem[];
+  isSignedIn: boolean;
 }
 
 const PASTEL_TILE_CLASSES = [
@@ -60,6 +61,7 @@ export function HomeShowcase({
   categories,
   availableBooks,
   newestBooks,
+  isSignedIn,
 }: HomeShowcaseProps) {
   return (
     <div>
@@ -88,7 +90,7 @@ export function HomeShowcase({
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/member"
+                href={isSignedIn ? "/member" : "/sign-up?redirect_url=%2Fmember"}
                 className="inline-flex items-center rounded-full border border-[var(--text-primary)] bg-white px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-blush-strong)]"
               >
                 Apply for Membership
@@ -176,7 +178,7 @@ export function HomeShowcase({
           </h2>
           <Link
             href="/catalogue"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
+            className="inline-flex items-center gap-1 shrink-0 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
           >
             <span>Browse All</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -221,7 +223,7 @@ export function HomeShowcase({
           </h2>
           <Link
             href="/catalogue?available=true"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
+            className="inline-flex items-center gap-1 shrink-0 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
           >
             <span>Browse All</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -233,7 +235,7 @@ export function HomeShowcase({
             No books are currently available on the shelf.
           </p>
         ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3 min-[375px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {availableBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
@@ -249,7 +251,7 @@ export function HomeShowcase({
           </h2>
           <Link
             href="/catalogue?sort=newest"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
+            className="inline-flex items-center gap-1 shrink-0 text-sm font-semibold text-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta-hover)]"
           >
             <span>Browse All</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -261,7 +263,7 @@ export function HomeShowcase({
             No titles have been added to the catalogue yet.
           </p>
         ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3 min-[375px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {newestBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}

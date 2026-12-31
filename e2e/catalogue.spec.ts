@@ -70,3 +70,34 @@ test.describe("Public Catalogue Discovery & Book Detail", () => {
     ).toBeVisible();
   });
 });
+
+test("catalogue supports shared filter URLs, usable mobile controls, and keyboard navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/catalogue?q=Cosmos&q=ignored&category=science&category=fiction");
+  await expect(page.getByRole("heading", { name: "Cosmos" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reset Filters" })).toBeVisible();
+  await expect(page.locator("#catalogue-query")).toHaveValue("Cosmos");
+
+  // Navigation and forms should fit even at the narrowest supported mobile width.
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const apply = await page.getByRole("button", { name: "Apply" }).boundingBox();
+    expect(apply?.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page.getByRole("link", { name: "Reset Filters" }).click();
+  await expect(page.getByRole("heading", { name: "Pachinko" })).toBeVisible();
+});
+
+test("signed-out visitors can open the membership flow directly", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Apply for Membership" }).click();
+  await expect(page).toHaveURL(/\/sign-up\?/);
+  await expect(page.getByRole("heading", { name: "Create Account" })).toBeVisible();
+});
