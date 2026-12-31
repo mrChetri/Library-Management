@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { BookOpen } from "lucide-react";
 
 interface BookCoverProps {
@@ -15,13 +18,18 @@ export function BookCover({
   categoryLabel,
   variant = "card",
 }: BookCoverProps) {
-  if (coverImageUrl) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
+  if (coverImageUrl && failedUrl !== coverImageUrl) {
     return (
       <div className="relative aspect-[2/3] w-full overflow-hidden rounded-xl border border-[var(--bg-blush-strong)] bg-[var(--bg-blush)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={coverImageUrl}
           alt={`Cover of ${title}`}
+          loading={variant === "card" ? "lazy" : "eager"}
+          decoding="async"
+          onError={() => setFailedUrl(coverImageUrl)}
           className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
         />
       </div>

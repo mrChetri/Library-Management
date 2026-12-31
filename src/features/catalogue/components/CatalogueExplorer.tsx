@@ -24,6 +24,11 @@ export function CatalogueExplorer({
   initialAvailableOnly,
   initialSort,
 }: CatalogueExplorerProps) {
+  const hasActiveFilters =
+    Boolean(initialQuery || initialCategorySlug) ||
+    initialAvailableOnly ||
+    initialSort !== "newest";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 md:flex-row md:items-end">
@@ -45,10 +50,10 @@ export function CatalogueExplorer({
       <form
         action="/catalogue"
         method="get"
-        className="mt-6 grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-blush)]/60 p-4 sm:grid-cols-2 lg:grid-cols-12"
+        className="mt-6 grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-blush)]/60 p-4 sm:grid-cols-2 xl:grid-cols-12"
       >
-        <div className="lg:col-span-5">
-          <label htmlFor="catalogue-query" className="sr-only">
+        <div className="sm:col-span-2 xl:col-span-4">
+          <label htmlFor="catalogue-query" className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
             Search by title, author, or ISBN
           </label>
           <div className="relative">
@@ -62,20 +67,20 @@ export function CatalogueExplorer({
               type="search"
               defaultValue={initialQuery}
               placeholder="Search title, author, or ISBN..."
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-white py-2 pr-3 pl-10 text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
+              className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-white py-2 pr-3 pl-10 text-base sm:text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="lg:col-span-3">
-          <label htmlFor="catalogue-category" className="sr-only">
+        <div className="xl:col-span-3">
+          <label htmlFor="catalogue-category" className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
             Filter by category
           </label>
           <select
             id="catalogue-category"
             name="category"
             defaultValue={initialCategorySlug}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
+            className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
           >
             <option value="">All Categories</option>
             {categories.map((category) => (
@@ -86,23 +91,23 @@ export function CatalogueExplorer({
           </select>
         </div>
 
-        <div className="lg:col-span-2">
-          <label htmlFor="catalogue-sort" className="sr-only">
+        <div className="xl:col-span-2">
+          <label htmlFor="catalogue-sort" className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
             Sort order
           </label>
           <select
             id="catalogue-sort"
             name="sort"
             defaultValue={initialSort}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
+            className="min-h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] focus:border-[var(--border-navy)] focus:outline-none"
           >
             <option value="newest">Newest</option>
             <option value="title">Title (A–Z)</option>
           </select>
         </div>
 
-        <div className="flex items-center justify-between gap-3 sm:col-span-2 lg:col-span-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 self-end sm:col-span-2 xl:col-span-3">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
             <input
               type="checkbox"
               name="available"
@@ -114,11 +119,21 @@ export function CatalogueExplorer({
           </label>
           <button
             type="submit"
-            className="cursor-pointer rounded-lg bg-[var(--accent-terracotta)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+            className="min-h-11 cursor-pointer rounded-lg bg-[var(--accent-terracotta)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
           >
             Apply
           </button>
         </div>
+        {hasActiveFilters && books.length > 0 && (
+          <div className="sm:col-span-2 xl:col-span-12">
+            <Link
+              href="/catalogue"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-terracotta)] underline underline-offset-4"
+            >
+              Reset Filters
+            </Link>
+          </div>
+        )}
       </form>
 
       {/* Results Grid */}
@@ -133,17 +148,20 @@ export function CatalogueExplorer({
           </p>
           <Link
             href="/catalogue"
-            className="mt-5 inline-flex rounded-full bg-[var(--text-primary)] px-5 py-2 text-sm font-semibold text-white"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[var(--text-primary)] px-5 py-2 text-sm font-semibold text-white"
           >
             Reset Filters
           </Link>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {books.map((book) => (
-            <BookCard key={book.id} book={book} />
-          ))}
-        </div>
+        <section aria-labelledby="catalogue-results" className="mt-8">
+          <h2 id="catalogue-results" className="sr-only">Catalogue Results</h2>
+          <div className="grid gap-3 min-[375px]:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {books.map((book) => (
+              <BookCard key={book.id} book={book} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
