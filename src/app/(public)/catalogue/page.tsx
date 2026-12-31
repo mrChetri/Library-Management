@@ -9,21 +9,28 @@ export const dynamic = "force-dynamic";
 
 interface CataloguePageProps {
   searchParams: Promise<{
-    q?: string;
-    category?: string;
-    available?: string;
-    sort?: string;
+    q?: string | string[];
+    category?: string | string[];
+    available?: string | string[];
+    sort?: string | string[];
   }>;
+}
+
+// Next.js supplies arrays for repeated URL parameters (e.g. ?q=Cosmos&q=books).
+// Use the first value consistently so malformed or shared URLs cannot crash search.
+function firstParam(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 }
 
 export default async function CataloguePage({
   searchParams,
 }: CataloguePageProps) {
   const params = await searchParams;
-  const query = params.q ?? "";
-  const categorySlug = params.category ?? "";
-  const availableOnly = params.available === "true";
-  const sort: CatalogueSortOption = params.sort === "title" ? "title" : "newest";
+  const query = firstParam(params.q);
+  const categorySlug = firstParam(params.category);
+  const availableOnly = firstParam(params.available) === "true";
+  const sort: CatalogueSortOption =
+    firstParam(params.sort) === "title" ? "title" : "newest";
 
   const [categories, books] = await Promise.all([
     listActiveCategories(),
